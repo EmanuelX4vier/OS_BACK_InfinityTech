@@ -1,6 +1,5 @@
 package com.infinity.os.dto.userdto;
 
-import com.infinity.os.types.Functions;
 import lombok.*;
 
 @Data
@@ -9,6 +8,8 @@ import lombok.*;
 public class UserUpdateDTO {
 
     private String nome;
-    private Functions funcao;
+    private String email;
+    private String senha;
+
 
 }

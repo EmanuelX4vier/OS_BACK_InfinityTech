@@ -22,6 +22,14 @@ public class GlobalExceptionHandler {
         return errors;
     }
 
+    @ExceptionHandler(PassIncorrectException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handlePassIncorrectException(MethodArgumentNotValidException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return error;
+    }
+
     @ExceptionHandler({ClientNotFoundException.class, UserNotFoundException.class,
             EquipNotFoundException.class, ProduNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
