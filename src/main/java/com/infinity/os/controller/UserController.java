@@ -19,14 +19,14 @@ public class UserController {
     private final UserService userService;
 
     //CRUD
-    //Create
+    //Create só no Auth.
+
+    //Read
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponseDTO> searchUser(@PathVariable Long userId) {
         UserResponseDTO user = userService.searchUser(userId);
         return ResponseEntity.ok(user);
     }
-
-    //Read(todo)
 
     //Update
     @PatchMapping("/me")
