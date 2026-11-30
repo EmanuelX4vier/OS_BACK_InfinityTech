@@ -44,6 +44,8 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/error").permitAll()
+                        //Auth
                         .requestMatchers(HttpMethod.POST,"/auth/register").hasRole(Functions.ADM.name())
                         .requestMatchers("/auth/**").permitAll()
                         //User's

@@ -1,4 +1,5 @@
 spring:
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -28,6 +29,7 @@ logging:
     root: INFO
     org.hibernate.SQL: DEBUG
     org.springframework: INFO
+    org.springframework.security: TRACE
 
 server:
   port: 8080
