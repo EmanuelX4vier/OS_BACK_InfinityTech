@@ -1,6 +1,9 @@
 package com.infinity.os.controller;
 
 import com.infinity.os.dto.userdto.*;
+import com.infinity.os.dto.userdto.pass.UserAdminResetPassDTO;
+import com.infinity.os.dto.userdto.pass.UserPassChangeDTO;
+import com.infinity.os.dto.userdto.update.UserUpdateDTO;
 import com.infinity.os.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +49,7 @@ public class UserController {
 
     //Delete
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @DeleteMapping("/{userId}")
+    @DeleteMapping("/{userId}/delete")
     public void deleteUser(@PathVariable Long userId) {
         userService.deleteUser(userId);
     }

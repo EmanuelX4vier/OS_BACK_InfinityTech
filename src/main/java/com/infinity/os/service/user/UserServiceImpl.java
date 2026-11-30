@@ -1,9 +1,9 @@
 package com.infinity.os.service.user;
 
-import com.infinity.os.dto.userdto.UserAdminResetPassDTO;
-import com.infinity.os.dto.userdto.UserPassChangeDTO;
+import com.infinity.os.dto.userdto.pass.UserAdminResetPassDTO;
+import com.infinity.os.dto.userdto.pass.UserPassChangeDTO;
 import com.infinity.os.dto.userdto.UserResponseDTO;
-import com.infinity.os.dto.userdto.UserUpdateDTO;
+import com.infinity.os.dto.userdto.update.UserUpdateDTO;
 import com.infinity.os.entity.User;
 import com.infinity.os.exception.PassIncorrectException;
 import com.infinity.os.exception.UserNotFoundException;

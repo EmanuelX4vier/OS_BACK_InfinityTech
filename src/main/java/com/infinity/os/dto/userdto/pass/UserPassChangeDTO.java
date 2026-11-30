@@ -1,4 +1,4 @@
-package com.infinity.os.dto.userdto;
+package com.infinity.os.dto.userdto.pass;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,4 +1,4 @@
-package com.infinity.os.dto.userdto;
+package com.infinity.os.dto.userdto.update;
 
 import com.infinity.os.types.Functions;
 import lombok.AllArgsConstructor;

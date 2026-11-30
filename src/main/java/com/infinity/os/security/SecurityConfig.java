@@ -3,6 +3,7 @@ package com.infinity.os.security;
 import com.infinity.os.types.Functions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -43,8 +44,11 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/register").hasRole(Functions.ADM.name())
+                        .requestMatchers(HttpMethod.POST,"/auth/register").hasRole(Functions.ADM.name())
                         .requestMatchers("/auth/**").permitAll()
+                        //User's
+                        .requestMatchers(HttpMethod.PATCH,"/users/{userId}/password/reset").hasRole(Functions.ADM.name())
+                        .requestMatchers(HttpMethod.DELETE,"/users/{userId}/delete").hasRole(Functions.ADM.name())
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(filter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
