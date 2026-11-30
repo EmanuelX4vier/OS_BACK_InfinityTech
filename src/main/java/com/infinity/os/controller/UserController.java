@@ -1,7 +1,6 @@
 package com.infinity.os.controller;
 
-import com.infinity.os.dto.userdto.UserResponseDTO;
-import com.infinity.os.dto.userdto.UserUpdateDTO;
+import com.infinity.os.dto.userdto.*;
 import com.infinity.os.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +27,21 @@ public class UserController {
 
     //Update
     @PatchMapping("/me")
-    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long userId,
-                                      @RequestBody @Valid UserUpdateDTO dto) {
-        UserResponseDTO update = userService.updateUser(userId, dto);
+    public ResponseEntity<UserResponseDTO> updateUser(@RequestBody @Valid UserUpdateDTO dto) {
+        UserResponseDTO update = userService.updateUser(dto);
         return ResponseEntity.ok(update);
+    }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PatchMapping("/me/password")
+    void passChange(@RequestBody @Valid UserPassChangeDTO dto){
+        userService.passChange(dto);
+    }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PatchMapping("/{userId}/password/reset")
+    void resetUserPass(@PathVariable Long userId, @RequestBody @Valid UserAdminResetPassDTO dto){
+        userService.resetUserPass(userId, dto);
     }
 
     //Delete

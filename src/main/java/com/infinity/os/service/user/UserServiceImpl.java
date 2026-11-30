@@ -12,6 +12,9 @@ import com.infinity.os.repository.UserRepository;
 import lombok.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.infinity.os.security.CustomUserDetails;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +23,12 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder encoder;
+
+    //Pega o usuário autenticado atual.
+    private CustomUserDetails getAuthenticatedUser(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return (CustomUserDetails) authentication.getPrincipal();
+    }
 
     //CRUD
     //Create *Somente em AuthService*
@@ -35,9 +44,9 @@ public class UserServiceImpl implements UserService {
     }
 
     //Update
-    public UserResponseDTO updateUser (Long id, UserUpdateDTO dto){
+    public UserResponseDTO updateUser (UserUpdateDTO dto){
 
-        User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
+        User user = userRepository.findById(getAuthenticatedUser().getId()).orElseThrow(UserNotFoundException::new);
 
         // Só altera se o dado tiver sido enviado no JSON
         if (dto.getNome() != null) {
@@ -54,10 +63,10 @@ public class UserServiceImpl implements UserService {
         return userMapper.toResponseDTO(updatedUser);
     }
 
-    public void passChange (Long id, UserPassChangeDTO dto){
+    public void passChange (UserPassChangeDTO dto){
 
         //TODO: Criar um exception específico para nova senha e repetir nova senha.
-        User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
+        User user = userRepository.findById(getAuthenticatedUser().getId()).orElseThrow(UserNotFoundException::new);
 
         if(encoder.matches(dto.getSenhaAtual(), user.getSenha())){
             if(dto.getNovaSenha().equals(dto.getRepetirNovaSenha())){
@@ -96,5 +105,7 @@ public class UserServiceImpl implements UserService {
         }
         userRepository.deleteById(id);
     }
+
+
 
 }

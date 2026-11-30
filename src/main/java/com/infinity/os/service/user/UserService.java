@@ -7,9 +7,9 @@ import com.infinity.os.dto.userdto.UserUpdateDTO;
 
 public interface UserService {
     UserResponseDTO searchUser (Long id);
-    UserResponseDTO updateUser (Long id, UserUpdateDTO dto);
+    UserResponseDTO updateUser (UserUpdateDTO dto);
     void deleteUser(Long id);
-    void passChange (Long id, UserPassChangeDTO dto);
+    void passChange (UserPassChangeDTO dto);
     void resetUserPass (Long id, UserAdminResetPassDTO dto);
 
 }

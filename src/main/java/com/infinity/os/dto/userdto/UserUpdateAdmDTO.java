@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserUpadteAdmDTO {
+public class UserUpdateAdmDTO {
 
     private String nome;
     private String email;
