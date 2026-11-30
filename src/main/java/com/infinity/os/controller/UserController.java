@@ -27,7 +27,7 @@ public class UserController {
     //Read(todo)
 
     //Update
-    @PatchMapping("/{userId}")
+    @PatchMapping("/me")
     public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long userId,
                                       @RequestBody @Valid UserUpdateDTO dto) {
         UserResponseDTO update = userService.updateUser(userId, dto);
