@@ -12,7 +12,7 @@ public class UserUpdateDTO {
     @Pattern(regexp = ".*\\S.*")
     private String nome;
     @Pattern(regexp = ".*\\S.*")
-    @Email
+    @Email(message = "Email inválido!")
     private String email;
 
 }
