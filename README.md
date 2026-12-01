@@ -17,16 +17,16 @@ Sistema backend em Java para controle completo do ciclo de vida de **Ordens de S
 <table>
   <tr>
     <td align="center">
-      <a href="https://github.com/USUARIO-LETICIA">
-        <img src="https://github.com/USUARIO-LETICIA.png" width="115px;" alt="Foto de Letícia da Costa Marreiro"/><br />
+      <a href="https://github.com/leehys">
+        <img src="https://github.com/leehys.png" width="115px;" alt="Foto de Letícia da Costa Marreiro"/><br />
         <sub><b>Letícia da Costa Marreiro</b></sub>
       </a><br />
       <sub>Modelagem, Regras de Negócio, Padrões GoF, Testes e Docs</sub><br />
       <sub><i>leticia.costa@dcx.ufpb.br</i></sub>
     </td>
     <td align="center">
-      <a href="https://github.com/USUARIO-EMANUEL">
-        <img src="https://github.com/USUARIO-EMANUEL.png" width="115px;" alt="Foto de Emanuel Xavier"/><br />
+      <a href="https://github.com/EmanuelX4vier">
+        <img src="https://github.com/EmanuelX4vier.png" width="115px;" alt="Foto de Emanuel Xavier"/><br />
         <sub><b>Emanuel Xavier</b></sub>
       </a><br />
       <sub>Arquitetura Base, Segurança JWT, Repositórios e Docker</sub><br />
