@@ -22,6 +22,14 @@ public class GlobalExceptionHandler {
         return errors;
     }
 
+    @ExceptionHandler(PassIncorrectException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handlePassIncorrectException(PassIncorrectException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return error;
+    }
+
     @ExceptionHandler({ClientNotFoundException.class, UserNotFoundException.class,
             EquipNotFoundException.class, ProduNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -39,7 +47,7 @@ public class GlobalExceptionHandler {
         return error;
     }
 
-    @ExceptionHandler(RefreshTokenNaoEncontradoException.class)
+    @ExceptionHandler(RefreshTokenNotFound.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Map<String, String> handleRefreshTokenNaoEncontrado(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
@@ -57,7 +65,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RefreshTokenRevogadoException.class)
         @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public Map<String, String> handleRefreshTokenRevogado(RuntimeException ex) {
+    public Map<String, String> handleRefreshTokenRevogadoException(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;
@@ -65,7 +73,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> handleEmailAlreadyExists(RuntimeException ex) {
+    public Map<String, String> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;

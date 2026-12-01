@@ -34,8 +34,19 @@ public class User {
     @Column(name = "data_cadastro", nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
 
-    @PrePersist //Ele roda antes do hibernate no banco.
-    private void registrarCadastro(){
+    //Irá roda antes dos demais no banco.
+    @PrePersist
+    private void registrarCadastro() {
         this.dataCadastro = LocalDateTime.now();
+        regularizarEmail();
+    }
+
+    @PreUpdate
+    private void atualizarEmail() {
+        regularizarEmail();
+    }
+
+    private void regularizarEmail() {
+        this.email = this.email.toLowerCase().trim();
     }
 }

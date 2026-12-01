@@ -11,18 +11,16 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class CustomDetailsService implements UserDetailsService {
+    //UserDetailsService trabalha na busca pelo usuário.
+    //Essa vai servir para autenticação.
 
     private final UserRepository userRepository;
+
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email.toLowerCase())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
-        return org.springframework.security.core.userdetails.User
-                .builder()
-                .username(user.getEmail().toLowerCase())
-                .password(user.getSenha())
-                .roles(user.getFuncao().name())
-                .build();
+        return new CustomUserDetails(user);
     }
 }
