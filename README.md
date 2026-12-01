@@ -14,10 +14,26 @@ Sistema backend em Java para controle completo do ciclo de vida de **Ordens de S
 
 ### 👥 Integrantes (Equipe 02)
 
-| Integrante | Papel / Contribuição Principal | Contato Acadêmico |
-|---|---|---|
-| **Letícia da Costa Marreiro** | Modelagem de requisitos, regras de negócio da OS, padrões GoF (*Strategy*, *Factory Method*, *Observer*, *Facade*), testes unitários (JUnit 5 + Mockito) e documentação técnica | *leticia.costa@dcx.ufpb.br* |
-| **Emanuel Xavier** | Arquitetura base Spring Boot, segurança JWT/Refresh Token, entidades, repositórios, cenários de demonstração e deploy Docker | *emanuel.xavier@dcx.ufpb.br* |
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/USUARIO-LETICIA">
+        <img src="https://github.com/USUARIO-LETICIA.png" width="115px;" alt="Foto de Letícia da Costa Marreiro"/><br />
+        <sub><b>Letícia da Costa Marreiro</b></sub>
+      </a><br />
+      <sub>Modelagem, Regras de Negócio, Padrões GoF, Testes e Docs</sub><br />
+      <sub><i>leticia.costa@dcx.ufpb.br</i></sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/USUARIO-EMANUEL">
+        <img src="https://github.com/USUARIO-EMANUEL.png" width="115px;" alt="Foto de Emanuel Xavier"/><br />
+        <sub><b>Emanuel Xavier</b></sub>
+      </a><br />
+      <sub>Arquitetura Base, Segurança JWT, Repositórios e Docker</sub><br />
+      <sub><i>emanuel.xavier@dcx.ufp.br</i></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
