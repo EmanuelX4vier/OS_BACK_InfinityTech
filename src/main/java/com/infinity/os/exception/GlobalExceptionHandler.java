@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(PassIncorrectException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handlePassIncorrectException(MethodArgumentNotValidException ex) {
+    public Map<String, String> handlePassIncorrectException(PassIncorrectException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;
@@ -65,7 +65,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RefreshTokenRevogadoException.class)
         @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public Map<String, String> handleRefreshTokenRevogado(RuntimeException ex) {
+    public Map<String, String> handleRefreshTokenRevogadoException(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;
@@ -73,7 +73,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> handleEmailAlreadyExists(RuntimeException ex) {
+    public Map<String, String> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;

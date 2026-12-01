@@ -5,6 +5,7 @@ import com.infinity.os.dto.userdto.pass.UserPassChangeDTO;
 import com.infinity.os.dto.userdto.UserResponseDTO;
 import com.infinity.os.dto.userdto.update.UserUpdateDTO;
 import com.infinity.os.entity.User;
+import com.infinity.os.exception.EmailAlreadyExistsException;
 import com.infinity.os.exception.PassIncorrectException;
 import com.infinity.os.exception.UserNotFoundException;
 import com.infinity.os.mapper.UserMapper;
@@ -53,7 +54,10 @@ public class UserServiceImpl implements UserService {
             user.setNome(dto.getNome());
         }
 
-        if (dto.getEmail() != null){
+        if(dto.getEmail() != null){
+            if(userRepository.existsByEmail(dto.getEmail().toLowerCase().trim())){
+                throw new EmailAlreadyExistsException();
+            }
             user.setEmail(dto.getEmail());
         }
 
