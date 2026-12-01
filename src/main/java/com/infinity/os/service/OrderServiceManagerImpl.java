@@ -3,6 +3,10 @@ package com.infinity.os.service;
 import com.infinity.os.dto.*;
 import com.infinity.os.entity.*;
 import com.infinity.os.exception.*;
+import com.infinity.os.pattern.facade.OrderClosingFacade;
+import com.infinity.os.pattern.factory.OrderServiceItemFactory;
+import com.infinity.os.pattern.strategy.OrcamentoStrategy;
+import com.infinity.os.pattern.strategy.OrcamentoStrategyResolver;
 import com.infinity.os.repository.*;
 import com.infinity.os.security.CustomUserDetails;
 import com.infinity.os.types.*;
@@ -14,21 +18,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class OrderServiceManagerImpl implements OrderServiceManager {
 
+    // A ordem dos campos define a ordem do construtor gerado pelo Lombok
+    // (o OrderServiceManagerTest instancia a classe por esse construtor).
     private final OrderServiceRepository orderRepository;
     private final OrderServiceItemRepository itemRepository;
-    private final OrderServiceCompletionRepository completionRepository;
     private final EquipRepository equipRepository;
-    private final ProduRepository produRepository;
     private final UserRepository userRepository;
-
-    private static final BigDecimal LIMITE_ORCAMENTO =
-            new BigDecimal("500.00");
+    private final OrderServiceItemFactory itemFactory;            // Factory Method
+    private final OrcamentoStrategyResolver strategyResolver;     // Strategy
+    private final OrderClosingFacade closingFacade;               // Facade (+ Observer)
 
     private User currentUser() {
         CustomUserDetails principal = (CustomUserDetails)
@@ -37,6 +43,24 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
 
         return userRepository.findById(principal.getId())
                 .orElseThrow(UserNotFoundException::new);
+    }
+
+    /** Usuário logado precisa ter um dos perfis informados ou ser ADM. */
+    private User requireRole(Functions... allowed) {
+        User user = currentUser();
+
+        if (user.getFuncao() == Functions.ADM ||
+                Arrays.asList(allowed).contains(user.getFuncao())) {
+            return user;
+        }
+
+        String perfis = Arrays.stream(allowed)
+                .map(Functions::name)
+                .collect(Collectors.joining(", "));
+
+        throw new OrderAccessDeniedException(
+                "Acesso negado: operação restrita aos perfis " + perfis + " ou ADM."
+        );
     }
 
     private OrderService findOrder(Long id) {
@@ -52,12 +76,19 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
         }
     }
 
-    private OrderServiceResponseDTO response(OrderService order) {
-        BigDecimal total = itemRepository
-                .findByOrderServiceOrderId(order.getOrderId())
-                .stream()
+    private BigDecimal subtotal(List<OrderServiceItem> itens) {
+        return itens.stream()
                 .map(OrderServiceItem::getSubTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private OrderServiceResponseDTO response(OrderService order) {
+        BigDecimal subtotal = subtotal(
+                itemRepository.findByOrderServiceOrderId(order.getOrderId())
+        );
+
+        // O valor total segue a política (Strategy) aplicável à OS.
+        BigDecimal total = strategyResolver.resolve(order).calcularTotal(subtotal);
 
         return new OrderServiceResponseDTO(
                 order.getOrderId(),
@@ -75,7 +106,7 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
     @Transactional
     public OrderServiceResponseDTO createOrder(OrderServiceRequestDTO dto) {
 
-        User attendant = currentUser();
+        User attendant = requireRole(Functions.ATENDIMENTO);
 
         Equip equip = equipRepository.findById(dto.serialEquip())
                 .orElseThrow(EquipNotFoundException::new);
@@ -95,6 +126,8 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
     @Transactional
     public OrderServiceResponseDTO assignTechnician(
             Long orderId, Long technicianId) {
+
+        requireRole(Functions.ATENDIMENTO);
 
         OrderService order = findOrder(orderId);
 
@@ -140,53 +173,8 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
 
         requireStatus(order, OrderStatus.EM_ANALISE);
 
-        Produ product = null;
-        String description = dto.descricao();
-        BigDecimal unitPrice = dto.valorUnitario();
-
-        if (dto.tipo() == OrderServiceItemType.PRODUTO) {
-
-            if (dto.codigoProduto() == null ||
-                    dto.codigoProduto().isBlank()) {
-                throw new OrderBusinessException(
-                        "Produto cadastrado é obrigatório para itens do tipo PRODUTO."
-                );
-            }
-
-            product = produRepository.findById(dto.codigoProduto())
-                    .orElseThrow(ProduNotFoundException::new);
-
-            if (product.getValorDeVenda() == null) {
-                throw new OrderBusinessException(
-                        "Produto não possui preço de venda cadastrado."
-                );
-            }
-
-            description = product.getNome();
-            unitPrice = product.getValorDeVenda();
-
-        } else if (dto.codigoProduto() != null &&
-                !dto.codigoProduto().isBlank()) {
-
-            product = produRepository.findById(dto.codigoProduto())
-                    .orElseThrow(ProduNotFoundException::new);
-        }
-
-        BigDecimal subtotal = unitPrice.multiply(
-                BigDecimal.valueOf(dto.quantidade())
-        );
-
-        OrderServiceItem item = OrderServiceItem.builder()
-                .orderService(order)
-                .produ(product)
-                .descricao(description)
-                .tipo(dto.tipo())
-                .quantidade(dto.quantidade())
-                .valorUnitario(unitPrice)
-                .subTotal(subtotal)
-                .build();
-
-        itemRepository.save(item);
+        // Criação encapsulada por tipo (PRODUTO, SERVICO, MATERIAL).
+        itemRepository.save(itemFactory.criar(order, dto));
     }
 
     @Override
@@ -203,23 +191,24 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
             );
         }
 
-        if (itemRepository.findByOrderServiceOrderId(orderId).isEmpty()) {
+        List<OrderServiceItem> itens =
+                itemRepository.findByOrderServiceOrderId(orderId);
+
+        if (itens.isEmpty()) {
             throw new OrderBusinessException(
                     "A OS precisa possuir pelo menos um item."
             );
         }
 
-        BigDecimal total = response(order).valorTotal();
+        OrcamentoStrategy strategy = strategyResolver.resolve(order);
+        BigDecimal total = strategy.calcularTotal(subtotal(itens));
 
-        if (total.compareTo(LIMITE_ORCAMENTO) > 0) {
-            order.setOrderStatus(
-                    OrderStatus.AGUARDANDO_ORCAMENTO
-            );
-        } else {
-            order.setOrderStatus(
-                    OrderStatus.AGUARDANDO_ORCAMENTO
-            );
-        }
+        // Acima da alçada da política: aguarda FIN/ADM. Senão, segue direto para o cliente.
+        order.setOrderStatus(
+                strategy.exigeAprovacaoFinanceira(total)
+                        ? OrderStatus.AGUARDANDO_APROVACAO_FINANCEIRA
+                        : OrderStatus.AGUARDANDO_ORCAMENTO
+        );
 
         return response(orderRepository.save(order));
     }
@@ -228,16 +217,14 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
     @Transactional
     public OrderServiceResponseDTO approveFinancialBudget(Long orderId) {
 
+        requireRole(Functions.FIN);
+
         OrderService order = findOrder(orderId);
 
-        requireStatus(
-                order,
-                OrderStatus.AGUARDANDO_ORCAMENTO
-        );
+        requireStatus(order, OrderStatus.AGUARDANDO_APROVACAO_FINANCEIRA);
 
-        order.setOrderStatus(
-                OrderStatus.AGUARDANDO_ORCAMENTO
-        );
+        // Liberado pelo financeiro: segue para a decisão do cliente.
+        order.setOrderStatus(OrderStatus.AGUARDANDO_ORCAMENTO);
 
         return response(orderRepository.save(order));
     }
@@ -247,12 +234,11 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
     public OrderServiceResponseDTO clientDecision(
             Long orderId, boolean approved) {
 
+        requireRole(Functions.ATENDIMENTO);
+
         OrderService order = findOrder(orderId);
 
-        requireStatus(
-                order,
-                OrderStatus.AGUARDANDO_ORCAMENTO
-        );
+        requireStatus(order, OrderStatus.AGUARDANDO_ORCAMENTO);
 
         order.setOrderStatus(
                 approved
@@ -273,7 +259,8 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
 
         User user = currentUser();
 
-        if (!order.getTecnicoResponsavel().getId().equals(user.getId())) {
+        if (order.getTecnicoResponsavel() == null ||
+                !order.getTecnicoResponsavel().getId().equals(user.getId())) {
             throw new OrderBusinessException(
                     "Somente o técnico responsável pode executar esta OS."
             );
@@ -291,39 +278,10 @@ public class OrderServiceManagerImpl implements OrderServiceManager {
 
         OrderService order = findOrder(orderId);
 
-        // Repetição da conclusão não cria novo registro.
-        if (order.getOrderStatus() == OrderStatus.CONCLUIDO) {
-            return completionRepository
-                    .findByOrderServiceOrderId(orderId)
-                    .orElseThrow(() -> new OrderBusinessException(
-                            "OS concluída sem registro de conclusão."
-                    ));
-        }
-
-        requireStatus(order, OrderStatus.EM_ANDAMENTO);
-
         User technician = currentUser();
 
-        if (!order.getTecnicoResponsavel().getId()
-                .equals(technician.getId())) {
-            throw new OrderBusinessException(
-                    "Somente o técnico responsável pode concluir esta OS."
-            );
-        }
-
-        OrderServiceCompletion completion =
-                OrderServiceCompletion.builder()
-                        .orderService(order)
-                        .technician(technician)
-                        .observacao(dto.observacao())
-                        .build();
-
-        order.setOrderStatus(OrderStatus.CONCLUIDO);
-        order.setDataConclusao(LocalDateTime.now());
-
-        orderRepository.save(order);
-
-        return completionRepository.save(completion);
+        // Facade: validações, conclusão, persistência e notificação (só na 1ª vez).
+        return closingFacade.fechar(order, technician, dto.observacao());
     }
 
     @Override
